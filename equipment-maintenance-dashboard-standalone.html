@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>장비유지보수 대시보드</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #172033;
+      --muted: #5e6b7a;
+      --line: #dce3ea;
+      --blue: #2563eb;
+      --green: #059669;
+      --red: #dc2626;
+      --amber: #d97706;
+      --teal: #0f766e;
+      --shadow: 0 12px 28px rgba(20, 30, 45, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, "Malgun Gothic", sans-serif;
+    }
+
+    .shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .filters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    select {
+      min-width: 150px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--panel);
+      color: var(--ink);
+      padding: 9px 34px 9px 10px;
+      font: inherit;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi,
+    .chart-card,
+    .table-card,
+    .status {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi {
+      padding: 16px;
+      min-height: 112px;
+    }
+
+    .kpi-title {
+      margin: 0 0 12px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .kpi-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .chart-card {
+      padding: 16px;
+      min-height: 360px;
+    }
+
+    .chart-card h2,
+    .table-card h2 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      line-height: 1.3;
+    }
+
+    .chart-help {
+      margin: 0 0 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .chart {
+      width: 100%;
+      min-height: 260px;
+      overflow: visible;
+    }
+
+    .axis-label {
+      fill: #64748b;
+      font-size: 11px;
+    }
+
+    .bar-label,
+    .point-label {
+      fill: #334155;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .grid-line {
+      stroke: #e6ebf0;
+      stroke-width: 1;
+    }
+
+    .table-card {
+      grid-column: 1 / -1;
+      padding: 16px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      background: var(--panel);
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    th {
+      background: #f8fafc;
+      color: #445468;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .status {
+      padding: 18px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 980px) {
+      header {
+        display: grid;
+      }
+
+      .filters {
+        justify-content: flex-start;
+      }
+
+      .kpis,
+      .dashboard-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .kpis,
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-value {
+        font-size: 26px;
+      }
+
+      select {
+        width: 100%;
+      }
+
+      label {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>장비유지보수 대시보드</h1>
+        <p class="subtitle">원본 CSV를 직접 읽어 비용, 수리시간, 이상유형 흐름을 시각화합니다.</p>
+      </div>
+      <form class="filters" aria-label="데이터 필터">
+        <label>
+          연도
+          <select id="year-filter" data-testid="year-filter">
+            <option value="all">전체</option>
+          </select>
+        </label>
+        <label>
+          이상유형
+          <select id="issue-filter" data-testid="issue-filter">
+            <option value="all">전체</option>
+          </select>
+        </label>
+      </form>
+    </header>
+
+    <section id="status" class="status">CSV 데이터를 불러오는 중입니다.</section>
+
+    <section id="dashboard" class="hidden" aria-live="polite">
+      <section class="kpis" aria-label="핵심 지표">
+        <article class="kpi">
+          <p class="kpi-title">총 점검/수리 건수</p>
+          <div id="total-count" class="kpi-value">0</div>
+          <div class="kpi-note">필터 적용 후 남은 전체 기록</div>
+        </article>
+        <article class="kpi">
+          <p class="kpi-title">총 비용</p>
+          <div id="total-cost" class="kpi-value">0원</div>
+          <div class="kpi-note">비용_원 합계</div>
+        </article>
+        <article class="kpi">
+          <p class="kpi-title">평균 수리시간</p>
+          <div id="average-hours" class="kpi-value">0시간</div>
+          <div class="kpi-note">수리시간_시간 평균</div>
+        </article>
+        <article class="kpi">
+          <p class="kpi-title">부품교체 비율</p>
+          <div id="parts-rate" class="kpi-value">0%</div>
+          <div class="kpi-note">부품교체여부가 Y인 비중</div>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="chart-card">
+          <h2>월별 비용 추세</h2>
+          <p class="chart-help">월 단위 유지보수 비용 합계</p>
+          <svg id="cost-trend-chart" class="chart" role="img" aria-label="월별 비용 추세 차트"></svg>
+        </article>
+        <article class="chart-card">
+          <h2>이상유형별 건수</h2>
+          <p class="chart-help">가장 자주 발생한 이상유형</p>
+          <svg id="issue-type-chart" class="chart" role="img" aria-label="이상유형별 건수 차트"></svg>
+        </article>
+        <article class="chart-card">
+          <h2>설치위치별 평균 수리시간</h2>
+          <p class="chart-help">위치별 평균 대응 시간</p>
+          <svg id="location-time-chart" class="chart" role="img" aria-label="설치위치별 평균 수리시간 차트"></svg>
+        </article>
+        <article class="chart-card">
+          <h2>부품교체 여부별 평균 비용</h2>
+          <p class="chart-help">부품교체가 비용에 주는 차이</p>
+          <svg id="parts-cost-chart" class="chart" role="img" aria-label="부품교체 여부별 평균 비용 차트"></svg>
+        </article>
+      </section>
+
+      <section class="table-card">
+        <h2>원본 데이터 미리보기</h2>
+        <p class="chart-help">필터 결과 중 최근 12건</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>날짜</th>
+                <th>장비ID</th>
+                <th>장비명</th>
+                <th>설치위치</th>
+                <th>이상유형</th>
+                <th>담당자</th>
+                <th>수리시간</th>
+                <th>부품교체</th>
+                <th>비용</th>
+              </tr>
+            </thead>
+            <tbody id="data-table"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const CSV_PATH = "./실습자료들/Module6_Codex데이터자동화_실습자료/장비유지보수_2022-2024.csv";
+    const EMBEDDED_CSV = "﻿날짜,장비ID,장비명,설치위치,이상유형,담당자,수리시간_시간,부품교체여부,비용_원,비고\n2022-01-05,EQ-001,CNC선반1호,생산1동,전원불안정,김철수,1.5,N,80000,정기점검 중 발견\n2022-01-07,EQ-003,레이저절단기,생산2동,베어링마모,이영희,4.0,Y,450000,반복 발생\n2022-01-12,EQ-015,용접로봇B,조립동,모터과열,박민준,3.0,N,220000,\n2022-01-18,EQ-007,유압프레스,생산1동,유압계통이상,최수진,5.5,Y,680000,\n2022-01-22,EQ-003,레이저절단기,생산2동,센서오류,이영희,2.0,N,150000,반복 발생\n2022-01-28,EQ-010,정밀드릴링머신,연구동,진동이상,정대한,1.0,N,90000,\n2022-02-03,EQ-005,CNC밀링1호,생산1동,윤활부족,김철수,0.5,N,60000,\n2022-02-09,EQ-015,용접로봇B,조립동,베어링마모,박민준,6.0,Y,520000,반복 문제\n2022-02-14,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,280000,\n2022-02-19,EQ-008,표면연삭기,생산2동,소음증가,최수진,1.5,N,110000,\n2022-02-24,EQ-012,CNC선반2호,생산3동,전원불안정,정대한,2.0,N,130000,겨울철 전력 불안정\n2022-03-02,EQ-001,CNC선반1호,생산1동,베어링마모,김철수,4.5,Y,390000,\n2022-03-08,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,140000,\n2022-03-15,EQ-019,로봇아암A,조립동,모터과열,박민준,2.5,N,200000,\n2022-03-21,EQ-015,용접로봇B,조립동,진동이상,박민준,3.0,N,250000,\n2022-03-27,EQ-006,레이저용접기,생산2동,냉각계통이상,최수진,4.0,Y,460000,\n2022-04-04,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.0,Y,510000,반복 발생\n2022-04-11,EQ-011,정밀측정기,연구동,센서오류,정대한,1.0,N,95000,\n2022-04-18,EQ-015,용접로봇B,조립동,소음증가,박민준,2.0,N,180000,\n2022-04-25,EQ-002,CNC밀링2호,생산1동,윤활부족,김철수,0.5,N,55000,\n2022-05-03,EQ-003,레이저절단기,생산2동,모터과열,이영희,3.0,N,260000,\n2022-05-10,EQ-009,자동조립기,조립동,진동이상,최수진,2.5,N,215000,\n2022-05-17,EQ-015,용접로봇B,조립동,베어링마모,박민준,5.5,Y,590000,반복 문제\n2022-05-24,EQ-004,열처리로,생산3동,전원불안정,정대한,1.5,N,120000,\n2022-06-01,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,4.5,Y,480000,여름철 냉각 부하 증가\n2022-06-08,EQ-001,CNC선반1호,생산1동,소음증가,김철수,1.0,N,85000,\n2022-06-14,EQ-015,용접로봇B,조립동,모터과열,박민준,3.5,Y,320000,여름철 과열\n2022-06-20,EQ-016,고압세척기,생산1동,냉각계통이상,최수진,2.0,N,190000,여름철 냉각 이상\n2022-06-27,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.0,Y,420000,여름 고부하\n2022-07-05,EQ-015,용접로봇B,조립동,모터과열,박민준,5.0,Y,550000,여름철 반복\n2022-07-12,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,290000,여름철 냉각 부하\n2022-07-19,EQ-013,CNC선반3호,생산3동,베어링마모,정대한,3.0,Y,340000,\n2022-07-26,EQ-007,유압프레스,생산1동,유압계통이상,김철수,4.0,Y,470000,\n2022-08-02,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.5,Y,500000,최고온도 기록\n2022-08-09,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,3.0,N,270000,\n2022-08-16,EQ-018,자동도장기,생산2동,센서오류,최수진,2.0,N,165000,\n2022-08-23,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.5,N,220000,\n2022-08-30,EQ-005,CNC밀링1호,생산1동,윤활부족,김철수,0.5,N,58000,\n2022-09-06,EQ-015,용접로봇B,조립동,베어링마모,박민준,5.0,Y,530000,\n2022-09-13,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,130000,\n2022-09-20,EQ-014,정밀연삭기,연구동,소음증가,정대한,1.0,N,92000,\n2022-09-27,EQ-001,CNC선반1호,생산1동,모터과열,김철수,2.5,N,195000,\n2022-10-04,EQ-003,레이저절단기,생산2동,베어링마모,이영희,4.0,Y,430000,반복 발생\n2022-10-11,EQ-015,용접로봇B,조립동,진동이상,박민준,2.0,N,175000,\n2022-10-18,EQ-020,AGV운반로봇,물류동,모터과열,최수진,3.0,N,245000,\n2022-10-25,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.0,N,255000,\n2022-11-01,EQ-012,CNC선반2호,생산3동,전원불안정,정대한,2.0,N,145000,겨울철 전력 불안정\n2022-11-08,EQ-015,용접로봇B,조립동,베어링마모,박민준,4.5,Y,480000,\n2022-11-15,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,125000,\n2022-11-22,EQ-006,레이저용접기,생산2동,냉각계통이상,최수진,3.5,Y,390000,\n2022-11-29,EQ-008,표면연삭기,생산2동,소음증가,김철수,1.0,N,82000,\n2022-12-06,EQ-003,레이저절단기,생산2동,전원불안정,이영희,2.5,N,200000,겨울철 전력 불안정\n2022-12-13,EQ-015,용접로봇B,조립동,전원불안정,박민준,2.0,N,165000,겨울\n2022-12-20,EQ-004,열처리로,생산3동,전원불안정,정대한,3.0,N,240000,겨울철 반복\n2022-12-27,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.5,Y,620000,연말 집중 점검\n2023-01-04,EQ-015,용접로봇B,조립동,전원불안정,박민준,2.5,N,210000,겨울\n2023-01-10,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,300000,\n2023-01-17,EQ-001,CNC선반1호,생산1동,베어링마모,김철수,4.0,Y,420000,\n2023-01-24,EQ-007,유압프레스,생산1동,유압계통이상,최수진,5.0,Y,590000,\n2023-01-31,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,140000,\n2023-02-07,EQ-015,용접로봇B,조립동,베어링마모,박민준,6.0,Y,660000,반복 발생 심화\n2023-02-14,EQ-010,정밀드릴링머신,연구동,진동이상,정대한,1.5,N,115000,\n2023-02-21,EQ-003,레이저절단기,생산2동,모터과열,이영희,3.0,N,265000,\n2023-02-28,EQ-009,자동조립기,조립동,소음증가,최수진,1.5,N,128000,\n2023-03-07,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.0,Y,560000,\n2023-03-14,EQ-015,용접로봇B,조립동,진동이상,박민준,2.5,N,220000,\n2023-03-21,EQ-002,CNC밀링2호,생산1동,윤활부족,김철수,0.5,N,62000,\n2023-03-28,EQ-019,로봇아암A,조립동,모터과열,정대한,2.0,N,175000,\n2023-04-04,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.0,N,270000,\n2023-04-11,EQ-015,용접로봇B,조립동,베어링마모,박민준,5.5,Y,610000,고비용 수리\n2023-04-18,EQ-006,레이저용접기,생산2동,센서오류,최수진,2.0,N,170000,\n2023-04-25,EQ-011,정밀측정기,연구동,전원불안정,정대한,1.0,N,95000,\n2023-05-02,EQ-003,레이저절단기,생산2동,모터과열,이영희,3.5,N,310000,\n2023-05-09,EQ-015,용접로봇B,조립동,소음증가,박민준,2.0,N,185000,\n2023-05-16,EQ-013,CNC선반3호,생산3동,베어링마모,김철수,3.5,Y,380000,\n2023-05-23,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.0,N,195000,\n2023-05-30,EQ-017,레이저마킹기,생산3동,센서오류,최수진,1.5,N,130000,\n2023-06-06,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,4.5,Y,510000,여름철 냉각 부하 증가\n2023-06-13,EQ-015,용접로봇B,조립동,모터과열,박민준,5.0,Y,580000,여름철 과열\n2023-06-20,EQ-001,CNC선반1호,생산1동,소음증가,김철수,1.5,N,115000,\n2023-06-27,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.0,Y,460000,여름 고부하\n2023-07-04,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,4.5,Y,530000,여름 냉각 이상\n2023-07-11,EQ-003,레이저절단기,생산2동,모터과열,이영희,5.0,Y,570000,여름철 최고치\n2023-07-18,EQ-016,고압세척기,생산1동,냉각계통이상,최수진,2.5,N,215000,여름\n2023-07-25,EQ-003,레이저절단기,생산2동,베어링마모,이영희,4.0,Y,470000,\n2023-08-01,EQ-015,용접로봇B,조립동,모터과열,박민준,5.5,Y,620000,여름 극심 과열\n2023-08-08,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,315000,\n2023-08-15,EQ-007,유압프레스,생산1동,유압계통이상,김철수,5.0,Y,610000,\n2023-08-22,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.5,Y,510000,\n2023-08-29,EQ-018,자동도장기,생산2동,센서오류,최수진,2.0,N,175000,\n2023-09-05,EQ-015,용접로봇B,조립동,베어링마모,박민준,6.0,Y,680000,심각한 마모\n2023-09-12,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.5,N,225000,\n2023-09-19,EQ-004,열처리로,생산3동,전원불안정,정대한,2.0,N,160000,\n2023-09-26,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,145000,\n2023-10-03,EQ-015,용접로봇B,조립동,소음증가,박민준,3.0,N,265000,\n2023-10-10,EQ-001,CNC선반1호,생산1동,베어링마모,김철수,4.5,Y,490000,\n2023-10-17,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.0,N,275000,\n2023-10-24,EQ-020,AGV운반로봇,물류동,진동이상,최수진,2.5,N,225000,\n2023-10-31,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.0,Y,570000,\n2023-11-07,EQ-015,용접로봇B,조립동,전원불안정,박민준,2.0,N,185000,겨울 전력 불안정\n2023-11-14,EQ-003,레이저절단기,생산2동,모터과열,이영희,3.5,N,325000,\n2023-11-21,EQ-012,CNC선반2호,생산3동,전원불안정,정대한,2.5,N,195000,겨울\n2023-11-28,EQ-008,표면연삭기,생산2동,소음증가,김철수,1.0,N,90000,\n2023-12-05,EQ-003,레이저절단기,생산2동,전원불안정,이영희,2.5,N,215000,겨울\n2023-12-12,EQ-015,용접로봇B,조립동,전원불안정,박민준,3.0,Y,280000,겨울 전력 반복\n2023-12-19,EQ-003,레이저절단기,생산2동,베어링마모,이영희,6.0,Y,690000,연간 누적 마모\n2023-12-26,EQ-006,레이저용접기,생산2동,냉각계통이상,최수진,3.0,Y,360000,\n2024-01-03,EQ-015,용접로봇B,조립동,전원불안정,박민준,3.0,N,275000,겨울 전력\n2024-01-09,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.5,Y,660000,반복 발생\n2024-01-16,EQ-001,CNC선반1호,생산1동,진동이상,김철수,2.0,N,185000,\n2024-01-23,EQ-007,유압프레스,생산1동,유압계통이상,최수진,5.5,Y,680000,\n2024-01-30,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,325000,\n2024-02-06,EQ-015,용접로봇B,조립동,베어링마모,박민준,6.5,Y,750000,심각한 마모 진행\n2024-02-13,EQ-003,레이저절단기,생산2동,센서오류,이영희,2.0,N,175000,\n2024-02-20,EQ-009,자동조립기,조립동,소음증가,최수진,1.5,N,140000,\n2024-02-27,EQ-010,정밀드릴링머신,연구동,진동이상,정대한,1.5,N,125000,\n2024-03-05,EQ-003,레이저절단기,생산2동,모터과열,이영희,3.5,N,320000,\n2024-03-12,EQ-015,용접로봇B,조립동,진동이상,박민준,3.0,N,270000,\n2024-03-19,EQ-002,CNC밀링2호,생산1동,윤활부족,김철수,0.5,N,65000,\n2024-03-26,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.0,Y,600000,\n2024-04-02,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,4.0,Y,470000,\n2024-04-09,EQ-013,CNC선반3호,생산3동,베어링마모,정대한,3.5,Y,400000,\n2024-04-16,EQ-003,레이저절단기,생산2동,센서오류,이영희,1.5,N,155000,\n2024-04-23,EQ-019,로봇아암A,조립동,모터과열,김철수,2.5,N,220000,\n2024-04-30,EQ-015,용접로봇B,조립동,소음증가,박민준,2.5,N,230000,\n2024-05-07,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.0,Y,470000,\n2024-05-14,EQ-011,정밀측정기,연구동,센서오류,최수진,1.0,N,100000,\n2024-05-21,EQ-015,용접로봇B,조립동,베어링마모,박민준,6.0,Y,720000,\n2024-05-28,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.5,N,235000,\n2024-06-04,EQ-015,용접로봇B,조립동,모터과열,박민준,5.5,Y,660000,여름 과열\n2024-06-11,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,5.0,Y,590000,여름 냉각 부하\n2024-06-18,EQ-016,고압세척기,생산1동,냉각계통이상,김철수,2.5,N,235000,여름\n2024-06-25,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.5,Y,530000,여름 고부하\n2024-07-02,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,5.0,Y,610000,여름 냉각 이상\n2024-07-09,EQ-003,레이저절단기,생산2동,모터과열,이영희,5.5,Y,640000,여름 최고치\n2024-07-16,EQ-001,CNC선반1호,생산1동,소음증가,최수진,1.5,N,130000,\n2024-07-23,EQ-003,레이저절단기,생산2동,베어링마모,이영희,4.5,Y,540000,\n2024-07-30,EQ-015,용접로봇B,조립동,모터과열,박민준,6.0,Y,720000,여름 극심\n2024-08-06,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,4.0,Y,490000,\n2024-08-13,EQ-007,유압프레스,생산1동,유압계통이상,김철수,5.5,Y,680000,\n2024-08-20,EQ-015,용접로봇B,조립동,모터과열,박민준,5.5,Y,660000,\n2024-08-27,EQ-003,레이저절단기,생산2동,모터과열,이영희,4.0,Y,480000,\n2024-09-03,EQ-003,레이저절단기,생산2동,베어링마모,이영희,5.5,Y,660000,\n2024-09-10,EQ-015,용접로봇B,조립동,진동이상,박민준,3.5,N,315000,\n2024-09-17,EQ-018,자동도장기,생산2동,센서오류,최수진,2.0,N,185000,\n2024-09-24,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,3.5,N,340000,\n2024-10-01,EQ-015,용접로봇B,조립동,베어링마모,박민준,7.0,Y,820000,대형 부품 교체\n2024-10-08,EQ-003,레이저절단기,생산2동,센서오류,이영희,2.0,N,185000,\n2024-10-15,EQ-013,CNC선반3호,생산3동,소음증가,정대한,1.5,N,130000,\n2024-10-22,EQ-003,레이저절단기,생산2동,진동이상,이영희,3.0,N,275000,\n2024-10-29,EQ-020,AGV운반로봇,물류동,모터과열,김철수,3.0,N,270000,\n2024-11-05,EQ-015,용접로봇B,조립동,전원불안정,박민준,2.5,N,235000,겨울\n2024-11-12,EQ-003,레이저절단기,생산2동,전원불안정,이영희,2.5,N,230000,겨울\n2024-11-19,EQ-012,CNC선반2호,생산3동,전원불안정,최수진,2.5,N,210000,겨울\n2024-11-26,EQ-003,레이저절단기,생산2동,베어링마모,이영희,6.0,Y,730000,\n2024-12-03,EQ-015,용접로봇B,조립동,전원불안정,박민준,3.5,N,310000,겨울 전력\n2024-12-10,EQ-003,레이저절단기,생산2동,냉각계통이상,이영희,4.0,N,380000,겨울 이상\n2024-12-17,EQ-006,레이저용접기,생산2동,냉각계통이상,정대한,4.0,Y,490000,\n2024-12-24,EQ-003,레이저절단기,생산2동,모터과열,이영희,5.0,Y,600000,연말 점검\n2024-12-31,EQ-015,용접로봇B,조립동,베어링마모,박민준,7.5,Y,900000,연간 최대 수리\n2022-04-30,EQ-003,레이저절단기,생산2동,소음증가,이영희,2.5,N,210000,\n2022-07-10,EQ-014,정밀연삭기,연구동,윤활부족,정대한,0.5,N,52000,\n2022-08-17,EQ-003,레이저절단기,생산2동,소음증가,이영희,2.0,N,175000,\n2022-10-05,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,3.0,N,260000,\n2022-12-01,EQ-009,자동조립기,조립동,윤활부족,최수진,1.0,N,75000,\n2023-02-01,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.0,N,185000,\n2023-04-20,EQ-015,용접로봇B,조립동,모터과열,박민준,4.0,Y,460000,\n2023-06-15,EQ-017,레이저마킹기,생산3동,진동이상,최수진,1.5,N,135000,\n2023-08-05,EQ-003,레이저절단기,생산2동,진동이상,이영희,2.5,N,220000,\n2023-10-20,EQ-015,용접로봇B,조립동,냉각계통이상,박민준,3.5,Y,400000,\n2023-12-08,EQ-004,열처리로,생산3동,전원불안정,정대한,2.5,N,200000,겨울\n2024-02-14,EQ-003,레이저절단기,생산2동,소음증가,이영희,2.0,N,190000,\n2024-05-10,EQ-015,용접로봇B,조립동,진동이상,박민준,3.0,N,280000,\n2024-08-03,EQ-003,레이저절단기,생산2동,소음증가,이영희,2.5,N,245000,\n2024-10-18,EQ-015,용접로봇B,조립동,센서오류,박민준,2.0,N,195000,\n2022-03-10,EQ-017,레이저마킹기,생산3동,센서오류,최수진,1.0,N,88000,\n2022-06-22,EQ-020,AGV운반로봇,물류동,진동이상,정대한,2.0,N,180000,\n2022-09-14,EQ-018,자동도장기,생산2동,소음증가,김철수,1.5,N,120000,\n2022-11-10,EQ-019,로봇아암A,조립동,윤활부족,최수진,0.5,N,58000,\n2023-01-20,EQ-017,레이저마킹기,생산3동,전원불안정,정대한,1.5,N,125000,\n2023-03-22,EQ-020,AGV운반로봇,물류동,베어링마모,김철수,3.0,Y,310000,\n2023-07-10,EQ-018,자동도장기,생산2동,모터과열,최수진,2.5,N,220000,여름\n2023-09-18,EQ-019,로봇아암A,조립동,진동이상,정대한,2.0,N,175000,\n2023-11-15,EQ-017,레이저마킹기,생산3동,소음증가,김철수,1.0,N,88000,\n2024-01-10,EQ-020,AGV운반로봇,물류동,전원불안정,최수진,2.0,N,185000,겨울\n2024-03-14,EQ-018,자동도장기,생산2동,베어링마모,정대한,3.5,Y,380000,\n2024-06-20,EQ-019,로봇아암A,조립동,모터과열,김철수,2.5,N,235000,여름\n2024-09-11,EQ-017,레이저마킹기,생산3동,센서오류,최수진,1.5,N,145000,\n2024-11-20,EQ-020,AGV운반로봇,물류동,소음증가,정대한,1.5,N,140000,\n2022-05-15,EQ-016,고압세척기,생산1동,소음증가,김철수,1.0,N,82000,\n2023-02-22,EQ-016,고압세척기,생산1동,진동이상,이영희,1.5,N,120000,\n2023-08-30,EQ-016,고압세척기,생산1동,모터과열,박민준,2.5,N,210000,여름\n2024-04-10,EQ-016,고압세척기,생산1동,베어링마모,최수진,3.0,Y,310000,\n2022-06-10,EQ-011,정밀측정기,연구동,소음증가,정대한,1.0,N,90000,\n2022-10-20,EQ-011,정밀측정기,연구동,진동이상,김철수,1.5,N,118000,\n2023-05-15,EQ-011,정밀측정기,연구동,센서오류,이영희,1.0,N,98000,\n2023-11-08,EQ-011,정밀측정기,연구동,소음증가,박민준,1.0,N,92000,\n2024-07-12,EQ-011,정밀측정기,연구동,진동이상,최수진,1.5,N,135000,\n2022-03-25,EQ-014,정밀연삭기,연구동,소음증가,정대한,1.5,N,105000,\n2022-09-08,EQ-014,정밀연삭기,연구동,베어링마모,김철수,3.0,Y,310000,\n2023-04-12,EQ-014,정밀연삭기,연구동,진동이상,이영희,2.0,N,165000,\n2023-10-05,EQ-014,정밀연삭기,연구동,소음증가,박민준,1.5,N,125000,\n2024-05-22,EQ-014,정밀연삭기,연구동,베어링마모,최수진,3.5,Y,370000,\n2022-08-10,EQ-013,CNC선반3호,생산3동,모터과열,정대한,2.5,N,205000,여름\n2022-11-18,EQ-013,CNC선반3호,생산3동,전원불안정,김철수,2.0,N,155000,겨울\n2023-02-16,EQ-013,CNC선반3호,생산3동,진동이상,이영희,1.5,N,130000,\n2023-08-22,EQ-013,CNC선반3호,생산3동,모터과열,박민준,3.0,N,255000,여름\n2023-12-14,EQ-013,CNC선반3호,생산3동,전원불안정,최수진,2.0,N,175000,겨울\n2024-06-18,EQ-013,CNC선반3호,생산3동,베어링마모,정대한,4.0,Y,440000,\n2024-11-08,EQ-013,CNC선반3호,생산3동,전원불안정,김철수,2.5,N,225000,겨울\n2022-04-15,EQ-004,열처리로,생산3동,모터과열,이영희,2.0,N,165000,\n2022-08-25,EQ-004,열처리로,생산3동,냉각계통이상,박민준,3.5,Y,380000,여름\n2023-05-10,EQ-004,열처리로,생산3동,베어링마모,최수진,3.0,Y,330000,\n2023-09-06,EQ-004,열처리로,생산3동,센서오류,정대한,1.5,N,135000,\n2024-02-22,EQ-004,열처리로,생산3동,진동이상,김철수,2.0,N,185000,\n2024-07-18,EQ-004,열처리로,생산3동,냉각계통이상,이영희,3.5,Y,410000,여름\n2022-05-20,EQ-002,CNC밀링2호,생산1동,소음증가,박민준,1.0,N,85000,\n2022-09-28,EQ-002,CNC밀링2호,생산1동,베어링마모,최수진,3.5,Y,360000,\n2023-01-25,EQ-002,CNC밀링2호,생산1동,진동이상,정대한,1.5,N,125000,\n2023-07-19,EQ-002,CNC밀링2호,생산1동,모터과열,김철수,2.5,N,215000,여름\n2023-11-22,EQ-002,CNC밀링2호,생산1동,소음증가,이영희,1.0,N,90000,\n2024-04-15,EQ-002,CNC밀링2호,생산1동,베어링마모,박민준,3.5,Y,385000,\n2024-09-25,EQ-002,CNC밀링2호,생산1동,진동이상,최수진,2.0,N,190000,\n2022-07-20,EQ-009,자동조립기,조립동,모터과열,정대한,2.5,N,205000,여름\n2022-11-16,EQ-009,자동조립기,조립동,베어링마모,김철수,3.0,Y,320000,\n2023-03-15,EQ-009,자동조립기,조립동,전원불안정,이영희,1.5,N,125000,\n2023-09-28,EQ-009,자동조립기,조립동,소음증가,박민준,1.5,N,130000,\n2024-01-24,EQ-009,자동조립기,조립동,베어링마모,최수진,3.5,Y,375000,\n2024-08-14,EQ-009,자동조립기,조립동,모터과열,정대한,2.5,N,240000,여름\n";
+    const state = {
+      rows: [],
+      filteredRows: []
+    };
+
+    const formatNumber = new Intl.NumberFormat("ko-KR");
+    const colors = ["#2563eb", "#059669", "#d97706", "#dc2626", "#0f766e", "#7c3aed"];
+
+    const els = {
+      status: document.querySelector("#status"),
+      dashboard: document.querySelector("#dashboard"),
+      yearFilter: document.querySelector("#year-filter"),
+      issueFilter: document.querySelector("#issue-filter"),
+      totalCount: document.querySelector("#total-count"),
+      totalCost: document.querySelector("#total-cost"),
+      averageHours: document.querySelector("#average-hours"),
+      partsRate: document.querySelector("#parts-rate"),
+      costTrendChart: document.querySelector("#cost-trend-chart"),
+      issueTypeChart: document.querySelector("#issue-type-chart"),
+      locationTimeChart: document.querySelector("#location-time-chart"),
+      partsCostChart: document.querySelector("#parts-cost-chart"),
+      dataTable: document.querySelector("#data-table")
+    };
+
+    function parseCsv(text) {
+      const cleanText = text.replace(/^\uFEFF/, "").trim();
+      const rows = [];
+      let current = "";
+      let record = [];
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i += 1) {
+        const char = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (char === '"' && inQuotes && next === '"') {
+          current += '"';
+          i += 1;
+        } else if (char === '"') {
+          inQuotes = !inQuotes;
+        } else if (char === "," && !inQuotes) {
+          record.push(current);
+          current = "";
+        } else if ((char === "\n" || char === "\r") && !inQuotes) {
+          if (char === "\r" && next === "\n") {
+            i += 1;
+          }
+          record.push(current);
+          if (record.some((value) => value.trim() !== "")) {
+            rows.push(record);
+          }
+          record = [];
+          current = "";
+        } else {
+          current += char;
+        }
+      }
+
+      record.push(current);
+      if (record.some((value) => value.trim() !== "")) {
+        rows.push(record);
+      }
+
+      const headers = rows.shift().map((header) => header.trim());
+      return rows.map((row) => {
+        const item = {};
+        headers.forEach((header, index) => {
+          item[header] = (row[index] || "").trim();
+        });
+        return normalizeRow(item);
+      });
+    }
+
+    function normalizeRow(row) {
+      const date = row["날짜"] || "";
+      const cost = Number((row["비용_원"] || "0").replace(/,/g, ""));
+      const repairHours = Number((row["수리시간_시간"] || "0").replace(/,/g, ""));
+      const partsChanged = String(row["부품교체여부"] || "").toUpperCase() === "Y";
+
+      return {
+        date,
+        year: date.slice(0, 4),
+        month: date.slice(0, 7),
+        equipmentId: row["장비ID"] || "",
+        equipmentName: row["장비명"] || "",
+        location: row["설치위치"] || "미지정",
+        issueType: row["이상유형"] || "미지정",
+        owner: row["담당자"] || "",
+        repairHours: Number.isFinite(repairHours) ? repairHours : 0,
+        partsChanged,
+        cost: Number.isFinite(cost) ? cost : 0,
+        note: row["비고"] || ""
+      };
+    }
+
+    async function loadCsv() {
+      if (typeof EMBEDDED_CSV === "string" && EMBEDDED_CSV.trim()) {
+        return parseCsv(EMBEDDED_CSV);
+      }
+      const response = await fetch(CSV_PATH);
+      if (!response.ok) {
+        throw new Error("CSV 파일을 찾을 수 없습니다.");
+      }
+      const buffer = await response.arrayBuffer();
+      const text = decodeCsv(buffer);
+      return parseCsv(text);
+    }
+
+    function decodeCsv(buffer) {
+      const utf8 = new TextDecoder("utf-8", { fatal: false }).decode(buffer);
+      if (!utf8.includes("�")) {
+        return utf8;
+      }
+      try {
+        return new TextDecoder("euc-kr").decode(buffer);
+      } catch (error) {
+        return utf8;
+      }
+    }
+
+    function populateFilters(rows) {
+      const years = uniqueSorted(rows.map((row) => row.year));
+      const issueTypes = uniqueSorted(rows.map((row) => row.issueType));
+
+      years.forEach((year) => els.yearFilter.append(new Option(year, year)));
+      issueTypes.forEach((issueType) => els.issueFilter.append(new Option(issueType, issueType)));
+    }
+
+    function uniqueSorted(values) {
+      return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko-KR"));
+    }
+
+    function applyFilters() {
+      const selectedYear = els.yearFilter.value;
+      const selectedIssue = els.issueFilter.value;
+      state.filteredRows = state.rows.filter((row) => {
+        const yearMatches = selectedYear === "all" || row.year === selectedYear;
+        const issueMatches = selectedIssue === "all" || row.issueType === selectedIssue;
+        return yearMatches && issueMatches;
+      });
+      render();
+    }
+
+    function render() {
+      const rows = state.filteredRows;
+      renderKpis(rows);
+      renderCostTrend(rows);
+      renderIssueTypes(rows);
+      renderLocationTimes(rows);
+      renderPartsCosts(rows);
+      renderTable(rows);
+    }
+
+    function renderKpis(rows) {
+      const totalCost = sum(rows, (row) => row.cost);
+      const averageHours = average(rows, (row) => row.repairHours);
+      const partsRate = rows.length ? rows.filter((row) => row.partsChanged).length / rows.length : 0;
+
+      els.totalCount.textContent = formatNumber.format(rows.length);
+      els.totalCost.textContent = `${formatNumber.format(totalCost)}원`;
+      els.averageHours.textContent = `${averageHours.toFixed(1)}시간`;
+      els.partsRate.textContent = `${Math.round(partsRate * 100)}%`;
+    }
+
+    function renderCostTrend(rows) {
+      const data = groupBy(rows, (row) => row.month)
+        .map(([month, items]) => ({ label: month, value: sum(items, (row) => row.cost) }))
+        .sort((a, b) => a.label.localeCompare(b.label))
+        .slice(-12);
+      drawLineChart(els.costTrendChart, data, varColor("--blue"), (value) => `${Math.round(value / 10000)}만`);
+    }
+
+    function renderIssueTypes(rows) {
+      const data = groupBy(rows, (row) => row.issueType)
+        .map(([issueType, items]) => ({ label: issueType, value: items.length }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8);
+      drawBarChart(els.issueTypeChart, data, varColor("--green"), (value) => `${value}건`);
+    }
+
+    function renderLocationTimes(rows) {
+      const data = groupBy(rows, (row) => row.location)
+        .map(([location, items]) => ({ label: location, value: average(items, (row) => row.repairHours) }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8);
+      drawBarChart(els.locationTimeChart, data, varColor("--amber"), (value) => `${value.toFixed(1)}h`);
+    }
+
+    function renderPartsCosts(rows) {
+      const labels = [
+        ["Y", "교체"],
+        ["N", "미교체"]
+      ];
+      const data = labels.map(([key, label]) => {
+        const items = rows.filter((row) => row.partsChanged === (key === "Y"));
+        return { label, value: average(items, (row) => row.cost) };
+      });
+      drawBarChart(els.partsCostChart, data, varColor("--red"), (value) => `${Math.round(value / 10000)}만`);
+    }
+
+    function renderTable(rows) {
+      const latestRows = [...rows]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .slice(0, 12);
+
+      els.dataTable.innerHTML = latestRows.map((row) => `
+        <tr>
+          <td>${escapeHtml(row.date)}</td>
+          <td>${escapeHtml(row.equipmentId)}</td>
+          <td>${escapeHtml(row.equipmentName)}</td>
+          <td>${escapeHtml(row.location)}</td>
+          <td>${escapeHtml(row.issueType)}</td>
+          <td>${escapeHtml(row.owner)}</td>
+          <td>${row.repairHours.toFixed(1)}시간</td>
+          <td>${row.partsChanged ? "Y" : "N"}</td>
+          <td>${formatNumber.format(row.cost)}원</td>
+        </tr>
+      `).join("");
+    }
+
+    function drawBarChart(svg, data, color, formatValue) {
+      const width = 620;
+      const height = 260;
+      const padding = { top: 14, right: 20, bottom: 54, left: 58 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const maxValue = Math.max(...data.map((item) => item.value), 1);
+      const barWidth = data.length ? chartWidth / data.length * 0.68 : chartWidth;
+      const gap = data.length ? chartWidth / data.length * 0.32 : 0;
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = "";
+      drawGrid(svg, width, height, padding, chartHeight);
+
+      if (!data.length) {
+        drawEmpty(svg, width, height);
+        return;
+      }
+
+      data.forEach((item, index) => {
+        const x = padding.left + index * (barWidth + gap) + gap / 2;
+        const barHeight = item.value / maxValue * chartHeight;
+        const y = padding.top + chartHeight - barHeight;
+        const bar = createSvg("rect", {
+          x,
+          y,
+          width: barWidth,
+          height: Math.max(barHeight, 2),
+          rx: 4,
+          fill: colors[index % colors.length] || color
+        });
+        const valueLabel = createSvg("text", {
+          x: x + barWidth / 2,
+          y: y - 7,
+          "text-anchor": "middle",
+          class: "bar-label"
+        });
+        valueLabel.textContent = formatValue(item.value);
+
+        const label = createSvg("text", {
+          x: x + barWidth / 2,
+          y: height - 23,
+          "text-anchor": "middle",
+          class: "axis-label"
+        });
+        label.textContent = trimLabel(item.label, 7);
+
+        svg.append(bar, valueLabel, label);
+      });
+    }
+
+    function drawLineChart(svg, data, color, formatValue) {
+      const width = 620;
+      const height = 260;
+      const padding = { top: 18, right: 24, bottom: 54, left: 58 };
+      const chartWidth = width - padding.left - padding.right;
+      const chartHeight = height - padding.top - padding.bottom;
+      const maxValue = Math.max(...data.map((item) => item.value), 1);
+
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      svg.innerHTML = "";
+      drawGrid(svg, width, height, padding, chartHeight);
+
+      if (!data.length) {
+        drawEmpty(svg, width, height);
+        return;
+      }
+
+      const step = data.length > 1 ? chartWidth / (data.length - 1) : chartWidth;
+      const points = data.map((item, index) => {
+        const x = padding.left + index * step;
+        const y = padding.top + chartHeight - item.value / maxValue * chartHeight;
+        return { ...item, x, y };
+      });
+
+      const areaPath = [
+        `M ${points[0].x} ${padding.top + chartHeight}`,
+        ...points.map((point) => `L ${point.x} ${point.y}`),
+        `L ${points[points.length - 1].x} ${padding.top + chartHeight}`,
+        "Z"
+      ].join(" ");
+      const linePath = points.map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+
+      svg.append(createSvg("path", { d: areaPath, fill: color, opacity: 0.12 }));
+      svg.append(createSvg("path", { d: linePath, fill: "none", stroke: color, "stroke-width": 3, "stroke-linecap": "round" }));
+
+      points.forEach((point, index) => {
+        svg.append(createSvg("circle", { cx: point.x, cy: point.y, r: 4, fill: color }));
+        if (index % 2 === 0 || data.length <= 8) {
+          const valueLabel = createSvg("text", {
+            x: point.x,
+            y: point.y - 10,
+            "text-anchor": "middle",
+            class: "point-label"
+          });
+          valueLabel.textContent = formatValue(point.value);
+          svg.append(valueLabel);
+        }
+
+        const label = createSvg("text", {
+          x: point.x,
+          y: height - 23,
+          "text-anchor": "middle",
+          class: "axis-label"
+        });
+        label.textContent = point.label.slice(5);
+        svg.append(label);
+      });
+    }
+
+    function drawGrid(svg, width, height, padding, chartHeight) {
+      for (let index = 0; index <= 4; index += 1) {
+        const y = padding.top + chartHeight / 4 * index;
+        svg.append(createSvg("line", {
+          x1: padding.left,
+          x2: width - padding.right,
+          y1: y,
+          y2: y,
+          class: "grid-line"
+        }));
+      }
+    }
+
+    function drawEmpty(svg, width, height) {
+      const text = createSvg("text", {
+        x: width / 2,
+        y: height / 2,
+        "text-anchor": "middle",
+        class: "axis-label"
+      });
+      text.textContent = "표시할 데이터가 없습니다.";
+      svg.append(text);
+    }
+
+    function createSvg(tag, attrs) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+      return element;
+    }
+
+    function groupBy(rows, getKey) {
+      const map = new Map();
+      rows.forEach((row) => {
+        const key = getKey(row);
+        if (!map.has(key)) {
+          map.set(key, []);
+        }
+        map.get(key).push(row);
+      });
+      return [...map.entries()];
+    }
+
+    function sum(rows, getValue) {
+      return rows.reduce((total, row) => total + getValue(row), 0);
+    }
+
+    function average(rows, getValue) {
+      return rows.length ? sum(rows, getValue) / rows.length : 0;
+    }
+
+    function trimLabel(value, maxLength) {
+      return value.length > maxLength ? `${value.slice(0, maxLength - 1)}...` : value;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function varColor(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function init() {
+      try {
+        state.rows = await loadCsv();
+        state.filteredRows = state.rows;
+        populateFilters(state.rows);
+        els.yearFilter.addEventListener("change", applyFilters);
+        els.issueFilter.addEventListener("change", applyFilters);
+        render();
+        els.status.classList.add("hidden");
+        els.dashboard.classList.remove("hidden");
+      } catch (error) {
+        els.status.textContent = `${error.message} 로컬 서버에서 열었는지 확인해 주세요.`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
